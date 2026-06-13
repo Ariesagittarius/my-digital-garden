@@ -1,57 +1,468 @@
 ---
-import { getCollection, render } from 'astro:content'
-import readingTime from 'reading-time'
+import { getCollection, render } from 'astro:content';
+import readingTime from 'reading-time';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Bio from '../../components/Bio.astro';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('posts')
+  const posts = await getCollection('posts');
   return posts.map(p => ({
     params: { slug: p.data.slug },
     props: { post: p },
   }));
 }
 
-const { post } = Astro.props
+const { post } = Astro.props;
 const { title, slug, description, publishDate } = post.data;
-const readingTimeEstimate = readingTime(post.body).text
-const permalink = `${Astro.site.href}blog/${slug}`;
-const { Content } = await render(post)
+
+const { Content, headings } = await render(post);
+const readingTimeEstimate = readingTime(post.body).text;
+const permalink = `${Astro.site?.href || ''}blog/${slug}`;
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
 <BaseLayout title={title} description={description} permalink={permalink} current="blog">
-  <header>
-    <p>{publishDate} ~ {readingTimeEstimate}</p>
-    <h1>{title}</h1>
-    <hr />
-  </header>
-  <div class="container">
-    <article class="content">
-      <Content />
-    </article>
-    <hr />
-    <Bio />
+  <div class="article-layout">
+    <main class="article-main">
+      <header class="article-header">
+        <nav class="breadcrumb">BLOG / ARTICLES</nav>
+        <h1 class="article-title">{title}</h1>
+        {description && <p class="article-lead">{description}</p>}
+        
+        <div class="meta-row">
+          <span class="meta-pill">
+            <span class="material-symbols-rounded pill-icon">calendar_today</span>
+            {publishDate}
+          </span>
+          <span class="meta-pill outlined">
+            <span class="material-symbols-rounded pill-icon">schedule</span>
+            {readingTimeEstimate}
+          </span>
+        </div>
+        <hr class="header-divider" />
+      </header>
+
+      <article class="prose-content">
+        <Content />
+      </article>
+
+      <footer class="article-footer">
+        <div class="bio-card">
+          <md-elevation></md-elevation>
+          <Bio />
+        </div>
+      </footer>
+    </main>
+
+    {tocHeadings.length > 0 && (
+      <aside class="toc-sidebar" aria-label="Table of contents">
+        <div class="toc-sticky-container">
+          <div class="toc-meta">On this page</div>
+          <h3 class="toc-page-title">{title}</h3>
+          
+          <ul class="toc-list">
+            {tocHeadings.map((h) => (
+              <li class={`toc-item depth-${h.depth}`}>
+                <a href={`#${h.slug}`} class="toc-link" data-slug={h.slug}>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    )}
   </div>
 </BaseLayout>
 
+<script>
+  import '@material/web/elevation/elevation.js';
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const id = entry.target.getAttribute('id');
+      const activeLink = document.querySelector(`.toc-link[data-slug="${id}"]`);
+      
+      if (entry.isIntersecting && activeLink) {
+        document.querySelectorAll('.toc-link').forEach((link) => {
+          link.classList.remove('active');
+        });
+        activeLink.classList.add('active');
+      }
+    });
+  }, {
+    rootMargin: '-80px 0px -60% 0px',
+    threshold: 0
+  });
+
+  const headings = document.querySelectorAll('.prose-content h2, .prose-content h3');
+  headings.forEach((heading) => {
+    observer.observe(heading);
+  });
+</script>
+
 <style>
-  header {
-    text-align: center;
+  /* 页面架构 */
+  .article-layout {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4rem;
   }
 
-  header h1 {
-    margin-bottom: 0.7em;
+  @media (min-width: 992px) {
+    .article-layout {
+      grid-template-columns: minmax(0, 1fr) 260px;
+    }
   }
 
-  header p {
-    color: var(--text-secondary);
-    text-transform: uppercase;
-    font-family: var(--font-family-sans);
-    font-weight: 600;
+  .article-main {
+    max-width: 720px;
+    width: 100%;
   }
 
-  header hr {
-    min-width: 100px;
-    width: 30%;
+  /* 头部区域 */
+  .article-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .breadcrumb {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--md-sys-color-primary);
+    letter-spacing: 1.5px;
+  }
+
+  .article-title {
+    font-family: var(--font-family-brand);
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--md-sys-color-on-surface);
+    margin: 0;
+    letter-spacing: -0.03em;
+  }
+
+  @media (min-width: 768px) {
+    .article-title {
+      font-size: 3.25rem;
+    }
+  }
+
+  .article-lead {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--md-sys-color-on-surface-variant);
+    margin: 0;
+  }
+
+  /* 药丸徽章（无 Hex 硬编码，完全信赖中枢系统） */
+  .meta-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface-variant);
+    padding: 0.35rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .meta-pill.outlined {
+    background: transparent;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    color: var(--md-sys-color-primary);
+  }
+
+  .pill-icon {
+    font-size: 1rem;
+  }
+
+  .header-divider {
+    border: 0;
+    height: 1px;
+    background: var(--md-sys-color-surface-container-high);
+    margin: 1.5rem 0 0 0;
+  }
+
+  /* 右侧目录导航 */
+  .toc-sidebar {
+    display: none;
+  }
+
+  @media (min-width: 992px) {
+    .toc-sidebar {
+      display: block;
+    }
+  }
+
+  .toc-sticky-container {
+    position: sticky;
+    top: 100px;
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+    padding-right: 1rem;
+  }
+
+  .toc-meta {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--md-sys-color-on-surface-variant);
+    margin-bottom: 0.25rem;
+  }
+
+  .toc-page-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface);
+    margin: 0 0 1.25rem 0;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .toc-item.depth-3 {
+    padding-left: 14px;
+  }
+
+  .toc-link {
+    display: block;
+    padding: 0.55rem 1.15rem;
+    font-size: 0.925rem;
+    color: var(--md-sys-color-on-surface-variant);
+    text-decoration: none;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    transition: all 180ms cubic-bezier(0.2, 0, 0, 1);
+    font-weight: 400;
+  }
+
+  .toc-link:hover {
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .toc-link.active {
+    border-color: var(--md-sys-color-outline);
+    color: var(--md-sys-color-on-surface);
+    background-color: var(--md-sys-color-surface);
+    font-weight: 700;
+  }
+
+  /* 底部 Bio */
+  .article-footer {
+    margin-top: 5rem;
+  }
+
+  .bio-card {
+    position: relative;
+    background: var(--md-sys-color-surface-container);
+    border-radius: 20px;
+    padding: 1.75rem;
+    --md-elevation-level: 1;
+  }
+</style>
+
+<style is:global>
+  /* -----------------------------------------------------
+     正文区全局排版控制 (完全解除 Hex 硬编码，使用纯 Token)
+     ----------------------------------------------------- */
+  .prose-content {
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .prose-content h2 {
+    font-family: var(--font-family-brand);
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface);
+    margin-top: 4rem;
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.02em;
+    scroll-margin-top: 84px;
+    border-bottom: none;
+  }
+
+  .prose-content h3 {
+    font-family: var(--font-family-brand);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface);
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    letter-spacing: -0.01em;
+    scroll-margin-top: 84px;
+  }
+
+  .prose-content p {
+    margin: 0 0 1.625rem 0;
+  }
+
+  /* -----------------------------------------------------
+     【根治】官方卡片式表格
+     ----------------------------------------------------- */
+  .prose-content table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--md-sys-color-surface-container-highest);
+    border-radius: 16px;
+    overflow: hidden;
+    margin: 2.5rem 0;
+    background-color: transparent;
+  }
+
+  .prose-content th {
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--font-family-brand);
+    font-weight: 700;
+    padding: 1.15rem 1.5rem;
+    text-align: left;
+    font-size: 0.95rem;
+    letter-spacing: 0.15px;
+    border-bottom: 1px solid var(--md-sys-color-surface-container-highest);
+  }
+
+  .prose-content td {
+    padding: 1.25rem 1.5rem;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.95rem;
+    border-bottom: 1px solid var(--md-sys-color-surface-container-high);
+    transition: background-color 150ms ease;
+  }
+
+  .prose-content td strong {
+    color: var(--md-sys-color-on-surface);
+    font-weight: 700;
+  }
+
+  .prose-content tr:hover td {
+    background-color: rgba(255, 255, 255, 0.02);
+  }
+
+  .prose-content tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* -----------------------------------------------------
+     【根治】引用块（Blockquote）
+     ----------------------------------------------------- */
+  .prose-content blockquote {
+    margin: 2rem 0;
+    padding: 1.25rem 1.75rem;
+    background-color: var(--md-sys-color-surface-container-high); /* 中枢自动切换：日间淡色，夜间深色 */
+    border-left: 4px solid var(--md-sys-color-primary);
+    border-radius: 0 12px 12px 0;
+  }
+
+  .prose-content blockquote p {
+    margin: 0;
+    font-style: italic;
+    color: var(--md-sys-color-on-surface-variant); /* 继承中枢最舒适的对比字色 */
+  }
+
+  /* -----------------------------------------------------
+     列表、代码与其它
+     ----------------------------------------------------- */
+  .prose-content ul {
+    list-style: none;
+    padding-left: 0.25rem;
+    margin: 0 0 1.75rem 0;
+  }
+
+  .prose-content ul li {
+    position: relative;
+    padding-left: 1.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .prose-content ul li::before {
+    content: "✦";
+    position: absolute;
+    left: 0;
+    top: -0.05rem;
+    color: var(--md-sys-color-primary);
+    font-size: 0.9rem;
+    font-weight: 400;
+  }
+
+  .prose-content ul ul li::before {
+    content: "▪";
+    font-size: 0.7rem;
+    top: 0.1rem;
+    left: 0.2rem;
+  }
+
+  .prose-content ol {
+    padding-left: 1.5rem;
+    margin: 0 0 1.75rem 0;
+  }
+
+  .prose-content ol li {
+    margin-bottom: 0.75rem;
+  }
+
+  .prose-content hr {
+    border: 0;
+    height: 1px;
+    background: var(--md-sys-color-surface-container-high);
+    margin: 3rem 0;
+  }
+
+  .prose-content code {
+    font-family: 'Fira Code', 'Courier New', monospace;
+    font-size: 0.9em;
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-primary);
+    padding: 0.2rem 0.4rem;
+    border-radius: 6px;
+  }
+
+  .prose-content pre {
+    margin: 2rem 0;
+    padding: 1.5rem;
+    border-radius: 16px;
+    overflow-x: auto;
+    background-color: var(--md-sys-color-surface-container-lowest, #0f0d13) !important;
+  }
+
+  .prose-content pre code {
+    background-color: transparent;
+    padding: 0;
+    border-radius: 0;
+    color: inherit;
+  }
+
+  .prose-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 16px;
+    margin: 2.5rem auto;
+    display: block;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
   }
 </style>

@@ -10,10 +10,12 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/mdx": "^4.2.0",
-    "@astrojs/svelte": "^7.0.6",
+    "@astrojs/mdx": "^6.0.3",
+    "@astrojs/svelte": "^8.1.2",
+    "@fontsource-variable/material-symbols-rounded": "^5.2.45",
+    "@fontsource/roboto": "^5.2.10",
     "@material/web": "^2.4.1",
-    "astro": "^5.5.2",
+    "astro": "^6.4.6",
     "reading-time": "^1.5.0",
     "rehype-external-links": "^3.0.0",
     "remark-gfm": "^4.0.0",

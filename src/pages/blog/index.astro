@@ -1,53 +1,162 @@
 ---
-import { getCollection } from 'astro:content'
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const title = 'Blog';
 const description = 'Latest articles.';
-const permalink = `${Astro.site.href}blog`;
+const permalink = `${Astro.site?.href || ''}blog`;
 
-let allPosts = await getCollection('posts')
+let allPosts = await getCollection('posts');
 allPosts = allPosts.sort((a, b) => new Date(b.data.publishDate).valueOf() - new Date(a.data.publishDate).valueOf());
 ---
 
 <BaseLayout title={title} description={description} permalink={permalink} current="blog">
-  <div class="container">
-    <h1>Blog</h1>
-    {allPosts.map((post, index) => {
-      const href = `/blog/${post.data.slug}`;
-      return (
-        <div>
-          { index !== 0 && <hr /> }
-          <div class="post-item">
-            <h2>
-              <a href={href}>{post.data.title}</a>
-            </h2>
-            <p>{post.data.description}</p>
-            <div class="post-item-footer">
-              <span class="post-item-date">— {post.data.publishDate}</span>
+  <div class="blog-container">
+    <header class="blog-header">
+      <span class="blog-badge">JOURNAL</span>
+      <h1 class="blog-title">数字花园专栏</h1>
+      <p class="blog-subtitle">记录前端开发的探索足迹，也书写日常生活的无序与诗意。</p>
+    </header>
+
+    <!-- MD3 卡片栅格系统 -->
+    <div class="blog-grid">
+      {allPosts.map((post) => {
+        const href = `/blog/${post.data.slug}`;
+        return (
+          <article class="blog-card">
+            <md-elevation></md-elevation>
+            <div class="card-content">
+              <span class="card-date">{post.data.publishDate}</span>
+              <h2 class="card-title">
+                <a href={href}>{post.data.title}</a>
+              </h2>
+              <p class="card-desc">{post.data.description}</p>
             </div>
-          </div>
-        </div>
-      )
-    })}
+          </article>
+        );
+      })}
+    </div>
   </div>
 </BaseLayout>
+<script>
+  // 注册卡片所需的 MD3 阴影组件
+  import '@material/web/elevation/elevation.js';
+</script>
 
 <style>
-  h2,
-  .post-item-footer {
-    font-family: var(--font-family-sans);
+  /* 列表页容器 */
+  .blog-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+  }
+
+  /* 头部区域 */
+  .blog-header {
+    margin-bottom: 3.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .blog-badge {
+    background-color: var(--md-sys-color-primary-container, #eaddff);
+    color: var(--md-sys-color-on-primary-container, #21005d);
+    padding: 0.3rem 0.8rem;
+    border-radius: 100px;
+    font-size: 0.75rem;
     font-weight: 700;
+    letter-spacing: 1px;
   }
 
-  .post-item-date {
-    color: var(--text-secondary);
-    text-align: left;
+  .blog-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface, #e6e1e5);
+    margin: 0;
+  }
+
+  .blog-subtitle {
+    color: var(--md-sys-color-on-surface-variant, #cac4d0);
+    font-size: 1rem;
+    margin: 0;
+  }
+
+  /* 栅格布局 */
+  .blog-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .blog-grid {
+      grid-template-columns: repeat(2, 1fr); /* 宽屏下双列并排 */
+    }
+  }
+
+  /* MD3 风格卡片 */
+  .blog-card {
+    position: relative; /* 必须：阴影组件定位基准 */
+    background: var(--md-sys-color-surface-container, #211f26);
+    border-radius: var(--md-sys-shape-corner-medium, 16px);
+    transition: transform 250ms cubic-bezier(0.2, 0, 0, 1), --md-elevation-level 250ms ease;
+    --md-elevation-level: 1; /* 默认微阴影 */
+  }
+
+  .blog-card:hover {
+    transform: translateY(-4px); /* 微妙的向上悬浮反馈 */
+    --md-elevation-level: 3; /* 悬停时物理高度抬升 */
+  }
+
+  .card-content {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  .card-date {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--md-sys-color-primary, #d0bcff);
     text-transform: uppercase;
-    margin-right: 16px;
   }
 
-  hr {
-    margin: 60px auto;
+  .card-title {
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .card-title a {
+    color: var(--md-sys-color-on-surface, #e6e1e5);
+    text-decoration: none;
+  }
+
+  /* 点击穿透：让整个卡片任意地方都可点击，同时保留语义化链接 */
+  .card-title a::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  .card-desc {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--md-sys-color-on-surface-variant, #cac4d0);
+    margin: 0;
+    /* 超过3行自动打省略号 */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 </style>

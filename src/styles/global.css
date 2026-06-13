@@ -1,17 +1,149 @@
-:root {
-  --background-body: #fff;
-  --text-main: #36393b;
-  --text-secondary: #6b6f72;
-  --primary-color: #548e9b;
-  --font-family-serif: Merriweather, serif;
-  --font-family-sans: 'Fira Sans', sans-serif;
+html {
+  font-family: 'Roboto';
 }
 
-:root.theme-dark {
-  --background-body: #202122;
-  --text-main: #fff;
-  --text-secondary: #ccc;
-  --primary-color: #548e9b;
+/* 全局正文排版（用于段落、列表、正文文本） */
+
+:root {
+
+  /* 1. 英文/标题字体：首选 Google Sans，后备 Roboto 与 微软雅黑 */
+  --font-family-brand: "Google Sans", "Roboto", "Noto Sans SC", system-ui, sans-serif;
+
+  /* 2. 中文正文字体：段落内的英数优先用 Roboto，汉字调用 Noto Sans SC */
+  --font-family-plain: "Roboto", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+
+  --md-sys-color-primary: #6750A4;
+  --md-sys-color-primary-container: #EADDFF;
+  --md-sys-color-on-primary-container: #21005D;
+  --md-sys-color-surface: #FEF7FF;
+  --md-sys-color-surface-container: #F3EDF7;
+  --md-sys-color-on-surface: #1D1B20;
+  --md-sys-color-on-surface-variant: #49454F;
+  --md-sys-color-outline: #79747E;
+  --md-sys-color-outline-variant: #CAC4D0;
+
+  /* 统一形状系统 */
+  --md-sys-shape-corner-medium: 16px;
+  --md-sys-shape-corner-large: 28px;
+
+  /* ⚡️ 核心拦截：用 MD3 变量接管模板原有的白天底色和文字变量 */
+  --background-body: var(--md-sys-color-surface) !important;
+  --text-main: var(--md-sys-color-on-surface) !important;
+  --text-secondary: var(--md-sys-color-on-surface-variant) !important;
+}
+
+/* 2. 黑夜模式 (Dark Theme) 
+   兼容系统级黑夜模式，以及模板主题按钮切换时产生的类名 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --md-sys-color-primary: #D0BCFF;
+    --md-sys-color-primary-container: #4F378B;
+    --md-sys-color-on-primary-container: #EADDFF;
+    --md-sys-color-surface: #141218;
+    /* 深紫黑 */
+    --md-sys-color-surface-container: #211F26;
+    --md-sys-color-on-surface: #E6E1E5;
+    --md-sys-color-on-surface-variant: #CAC4D0;
+    --md-sys-color-outline: #938F99;
+    --md-sys-color-outline-variant: #49454F;
+  }
+}
+
+/* 显式兼容模板的 theme-dark / dark 类名与 [data-theme] 属性 */
+html.theme-dark,
+html.dark,
+body.theme-dark,
+body.dark,
+[data-theme="dark"] {
+  --md-sys-color-primary: #D0BCFF;
+  --md-sys-color-primary-container: #4F378B;
+  --md-sys-color-on-primary-container: #EADDFF;
+  --md-sys-color-surface: #141218;
+  --md-sys-color-surface-container: #211F26;
+  --md-sys-color-on-surface: #E6E1E5;
+  --md-sys-color-on-surface-variant: #CAC4D0;
+  --md-sys-color-outline: #938F99;
+  --md-sys-color-outline-variant: #49454F;
+
+  /* ⚡️ 核心拦截：用 MD3 变量接管模板原有的黑夜底色和文字变量 */
+  --background-body: var(--md-sys-color-surface) !important;
+  --text-main: var(--md-sys-color-on-surface) !important;
+  --text-secondary: var(--md-sys-color-on-surface-variant) !important;
+}
+/* =====================================================
+   【色彩中枢】Material 3 全局色彩设计令牌 (Design Tokens)
+   ===================================================== */
+
+/* 1. 全局日间模式（Light Theme Variables） */
+:root,
+html.theme-light,
+body.theme-light,
+[data-theme="light"] {
+  --md-sys-color-primary: #6750A4;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #EADDFF;
+  --md-sys-color-on-primary-container: #21005D;
+  --md-sys-color-surface: #FEF7FF;
+  --md-sys-color-on-surface: #1D1B20;
+  
+  /* 表格、引用、药丸在日间模式下所需的淡雅容器色（淡紫灰） */
+  --md-sys-color-surface-container: #F3EDF7;
+  --md-sys-color-surface-container-high: #ECE6F0; /* 极具空气感的浅容器色 */
+  --md-sys-color-surface-container-highest: #E7E0EC;
+  
+  --md-sys-color-on-surface-variant: #49454F; /* 日间暗灰字 */
+  --md-sys-color-outline-variant: #C9C5D0;
+  --md-sys-color-outline: #79747E;
+}
+
+/* 2. 系统浏览器级暗黑模式（Media Query Dark Theme） */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --md-sys-color-primary: #D0BCFF;
+    --md-sys-color-on-primary: #381E72;
+    --md-sys-color-primary-container: #4F378B;
+    --md-sys-color-on-primary-container: #EADDFF;
+    --md-sys-color-surface: #141218;
+    --md-sys-color-on-surface: #E6E1E5;
+    
+    /* 表格、引用、药丸在夜间模式下所需的深色容器色 */
+    --md-sys-color-surface-container: #211F26;
+    --md-sys-color-surface-container-high: #2B2930; /* 夜间深色容器色 */
+    --md-sys-color-surface-container-highest: #36343B;
+    
+    --md-sys-color-on-surface-variant: #CAC4D0; /* 夜间淡灰字 */
+    --md-sys-color-outline-variant: #49454F;
+    --md-sys-color-outline: #938F99;
+  }
+}
+
+/* 3. 开关手动触发暗黑模式（兼容 theme-dark / dark 类名） */
+html.theme-dark,
+html.dark,
+body.theme-dark,
+body.dark,
+[data-theme="dark"] {
+  --md-sys-color-primary: #D0BCFF;
+  --md-sys-color-on-primary: #381E72;
+  --md-sys-color-primary-container: #4F378B;
+  --md-sys-color-on-primary-container: #EADDFF;
+  --md-sys-color-surface: #141218;
+  --md-sys-color-on-surface: #E6E1E5;
+  
+  --md-sys-color-surface-container: #211F26;
+  --md-sys-color-surface-container-high: #2B2930;
+  --md-sys-color-surface-container-highest: #36343B;
+  
+  --md-sys-color-on-surface-variant: #CAC4D0;
+  --md-sys-color-outline-variant: #49454F;
+  --md-sys-color-outline: #938F99;
+}
+/* 3. 全局过渡动画 */
+body {
+  background-color: var(--background-body);
+  color: var(--text-main);
+  transition: background-color 300ms ease, color 300ms ease;
 }
 
 html {
@@ -227,12 +359,12 @@ td {
   background-color: var(--theme-code-inline-bg);
 }
 
-.theme-toggle > label:focus-within {
+.theme-toggle>label:focus-within {
   outline: 2px solid transparent;
   box-shadow: 0 0 0 0.08em var(--theme-accent), 0 0 0 0.12em white;
 }
 
-.theme-toggle > label {
+.theme-toggle>label {
   color: var(--theme-code-inline-text);
   position: relative;
   display: flex;
@@ -278,4 +410,46 @@ input[name='theme-toggle'] {
     font-size: 1.2rem;
     margin: 1em 0;
   }
+}
+body,
+p,
+li,
+span,
+a,
+.prose-content {
+  font-family: var(--font-family-plain);
+  line-height: 1.7;
+  /* 舒适的中文阅读行高 */
+  letter-spacing: 0.3px;
+  /* 赋予中文字符微小的呼吸感 */
+}
+
+/* 标题、导航及关键 UI 组件排版（使用 Google Sans） */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.article-title,
+.toc-page-title,
+.brand-area,
+.badge,
+md-filled-button,
+md-outlined-button,
+md-filled-tonal-button,
+.toc-link {
+  font-family: var(--font-family-brand);
+  letter-spacing: -0.1px;
+  /* 标题字距略微收紧，更有整体感 */
+}
+
+/* 特殊状态：右侧目录项在 Hover 和 Active 时的字体微调 */
+.toc-link {
+  font-family: var(--font-family-brand);
+}
+
+.toc-link.active {
+  font-family: var(--font-family-brand);
+  font-weight: 700;
 }

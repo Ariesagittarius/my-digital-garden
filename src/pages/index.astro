@@ -1,120 +1,288 @@
 ---
-
-import '@material/web/button/filled-button.js';
-import '@material/web/button/outlined-button.js';
-import '@material/web/icon/icon.js';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const title = 'My Astro Blog';
-const description = 'The perfect starter for your perfect blog.';
-const permalink = Astro.site.href;
+// 页面基础配置
+const title = 'Ariesagittarius - 个人主页';
+const description = '记录技术探索的足迹，也书写日常生活的无序与诗意。';
+const permalink = Astro.site?.href || '';
 ---
-<script>
-  // 注册 MD3 的按钮和图标组件
-  import '@material/web/button/filled-button.js';
-  import '@material/web/button/outlined-button.js';
-  import '@material/web/icon/icon.js';
-</script>
-<BaseLayout title={title} description={description} permalink={permalink}>
-  <div class="home-container">
-    <div class="home-copy">
-      <h1>Welcome to your new Astro Blog</h1>
-      <p>Check out the docs on <a href="https://www.github.com/Charca/astro-blog-template" target="_blank" rel="noopener">GitHub</a> to get started.</p>
-    </div>
 
-    <div style="margin-top: 2rem; display: flex; gap: 1rem;">
-      <md-filled-button href="/blog">
-        阅读我的文章
-        <md-icon slot="icon">arrow_forward</md-icon>
-      </md-filled-button>
+<BaseLayout title={title} description={description} permalink={permalink} current="home">
+  <main class="home-wrapper">
+    <!-- 1. Hero 头部：视觉核心 -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <span class="badge">Ariesagittarius</span>
+        <h1 class="headline">
+          构建数字花园，<br />
+          <span class="accent-text">探索代码与日常的交界。</span>
+        </h1>
+        <p class="subtitle">
+          刚结束高中的漫长旅途。在这里，我记录前端开发的探索足迹，也通过 Python/Lua 进行自动化的奇思妙想。
+        </p>
+        
+        <!-- MD3 动作按钮组 -->
+        <div class="action-group">
+          <md-filled-button href="/blog">
+            阅读文章
+            <md-icon slot="icon">menu_book</md-icon>
+          </md-filled-button>
+          
+          <md-filled-tonal-button href="/about">
+            关于我
+            <md-icon slot="icon">sentiment_satisfied</md-icon>
+          </md-filled-tonal-button>
+        </div>
+      </div>
 
-      <md-outlined-button href="/about">
-        关于我
-        <md-icon slot="icon">person</md-icon>
-      </md-outlined-button>
-    </div>
+      <!-- 右侧装饰性卡片 -->
+      <div class="avatar-card">
+        <md-elevation></md-elevation>
+        <div class="avatar-container">
+          <!-- 占位几何图形，你也可以后续替换为自己的插画或照片 -->
+          <div class="geometric-art">
+            <div class="circle"></div>
+            <div class="square"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </md-filled-button>
+    <!-- 2. 二级卡片区：信息密度展示 -->
+    <section class="info-section">
+      <!-- 卡片：关于本站 -->
+      <div class="md-card">
+        <md-elevation></md-elevation>
+        <div class="card-header">
+          <md-icon class="card-icon">architecture</md-icon>
+          <h2>数字花园架构</h2>
+        </div>
+        <p>基于最前沿的 Astro v5 静态内容层构建，无服务器负担。采用纯原生 Web Components 实现 MD3 交互体验。</p>
+      </div>
 
-    <div class="hero-image-container">
-      <picture>
-        <source srcset="/assets/home-illustration.webp" media="(min-width: 600px)">
-        <img class="hero-image" alt="Illustration of person reading a book" src="/assets/home-illustration-small.webp" width="550" height="466">
-      </picture>
-      <p class="caption">
-        Illustration by
-        <a href="https://icons8.com/illustrations/author/5c07e68d82bcbc0092519bb6" target="_blank" rel="noopener">Icons 8</a>
-        from
-        <a href="https://icons8.com/illustrations" target="_blank" rel="noopener">Ouch!</a>
-      </p>
-    </div>
-  </div>
+      <!-- 卡片：目前关注 -->
+      <div class="md-card">
+        <md-elevation></md-elevation>
+        <div class="card-header">
+          <md-icon class="card-icon">code</md-icon>
+          <h2>技术探索</h2>
+        </div>
+        <p>正在深入学习现代前端生态，结合 Python 与自动化脚本，打通手机到博客的一键写作流。</p>
+      </div>
+    </section>
+  </main>
 </BaseLayout>
 
+<!-- 1. 补全注册脚本（让浏览器知道如何渲染按钮和图标） -->
+<script>
+  import '@material/web/button/filled-button.js';
+  import '@material/web/button/filled-tonal-button.js';
+  import '@material/web/elevation/elevation.js';
+  import '@material/web/icon/icon.js';
+</script>
+
 <style>
+  /* 2. 在全局/局部样式中，告诉 md-icon 强制使用我们在 Layout 里引入的 Rounded 图标字体 */
+  :root {
+    --md-icon-font: 'Material Symbols Rounded';
+  }
+
+  /* 下面保留你原本的 .home-container 等样式 */
   .home-container {
     align-items: center;
     display: flex;
     flex: 1;
     justify-content: center;
-    margin: 2em 0;
+    margin: 2rem 0;
     min-height: 400px;
   }
+  /* ... 后续你自己的样式 */
+</style>
 
-  .home-copy {
-    flex: 1;
-    padding: 0 1em;
+<style>
+  /* 全局 MD3 系统 Token 设定（可在 global.css 中统一定义） */
+  /* 基础布局 */
+  .home-wrapper {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
   }
 
-  .home-copy h1 {
+  /* Hero Section */
+  .hero-section {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  @media (min-width: 768px) {
+    .hero-section {
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+  }
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: flex-start;
+  }
+  /* 标签 */
+  .badge {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    padding: 0.4rem 1rem;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  /* 大标题 */
+  .headline {
+    font-size: 2.5rem;
+    line-height: 1.2;
     font-weight: 700;
-    margin-bottom: 0.5em;
-    line-height: 1.3;
+    color: var(--md-sys-color-on-surface);
+    margin: 0;
   }
 
-  .home-copy p {
-    font-size: 1.4em;
+  @media (min-width: 768px) {
+    .headline {
+      font-size: 3.25rem;
+    }
   }
 
-  .hero-image-container {
-    margin: 0 1em;
-    text-align: center;
+  .accent-text {
+    color: var(--md-sys-color-primary);
   }
 
-  .hero-image-container picture {
-    display: block;
-    min-height: 250px;
+  /* 副标题 */
+  .subtitle {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--md-sys-color-on-surface-variant);
+    margin: 0;
+    max-width: 540px;
   }
 
-  .caption {
-    font-size: .8em;
-    font-style: italic;
-    text-align: left;
+  .action-group {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
   }
 
-  .hero-image {
+  .avatar-card {
+    position: relative;
+    background: var(--md-sys-color-surface-container);
+    border-radius: var(--md-sys-shape-corner-large);
+    height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    --md-elevation-level: 1;
+    transition: --md-elevation-level 300ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .avatar-card:hover {
+    --md-elevation-level: 3;
+  }
+
+  .avatar-container {
     width: 100%;
-    max-width: 550px;
-    margin-bottom: 1em;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ece6f0 0%, #dddaf0 100%);
   }
 
-  @media (max-width: 1200px) {
-    p {
-      font-size: 1.2em;
-    }
+  /* 几何装饰艺术 */
+  .geometric-art {
+    position: relative;
+    width: 150px;
+    height: 150px;
+  }
 
-    .hero-image {
-      max-width: 400px;
+  .circle {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: var(--md-sys-color-primary-container);
+    border-radius: 50%;
+    top: 10px;
+    left: 10px;
+    mix-blend-mode: multiply;
+    opacity: 0.8;
+  }
+
+  .square {
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    background: #c1e7ff; /* 浅蓝装饰色 */
+    border-radius: 20px;
+    bottom: 10px;
+    right: 10px;
+    transform: rotate(15deg);
+    mix-blend-mode: multiply;
+    opacity: 0.8;
+  }
+
+  /* 二级卡片区 */
+  .info-section {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .info-section {
+      grid-template-columns: 1fr 1fr;
     }
   }
 
-  @media (max-width: 800px) {
-    .home-container {
-      flex-direction: column;
-    }
+  .md-card {
+    position: relative;
+    background: var(--md-sys-color-surface-container);
+    border-radius: var(--md-sys-shape-corner-medium);
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    --md-elevation-level: 0; /* 平时平铺 */
+    transition: --md-elevation-level 250ms ease;
+  }
 
-    .home-copy {
-      flex: 0;
-      padding-bottom: 2em;
-      text-align: center;
-    }
+  .md-card:hover {
+    --md-elevation-level: 2; /* 悬停时微微抬升 */
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--md-sys-color-primary);
+  }
+
+  .card-header h2 {
+    font-size: 1.25rem;
+    margin: 0;
+    color: var(--md-sys-color-on-surface);
+    font-weight: 600;
+  }
+
+  .card-icon {
+    font-size: 1.5rem;
+  }
+
+  .md-card p {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--md-sys-color-on-surface-variant);
+    margin: 0;
   }
 </style>

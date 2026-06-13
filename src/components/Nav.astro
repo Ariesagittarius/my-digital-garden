@@ -1,72 +1,73 @@
 ---
-import ThemeToggleButton from './ThemeToggleButton.svelte';
 const { current = '' } = Astro.props;
+
+// 统一配置你的导航路由
+const navItems = [
+  { name: 'HOME', href: '/' },
+  { name: 'ABOUT', href: '/about' },
+  { name: 'BLOG', href: '/blog' }
+];
+
+const activeIndex = navItems.findIndex(item => {
+  if (item.href === '/' && (current === 'home' || current === '')) return true;
+  return current === item.name.toLowerCase();
+});
 ---
 
-<style>
-  nav {
-    align-items: center;
-    display: flex;
-    flex: 1;
-    font-family: var(--font-family-sans);
-    font-weight: 700;
-    justify-content: flex-end;
-    text-transform: uppercase;
-  }
+<md-tabs active-tab-index={activeIndex !== -1 ? activeIndex : 0} class="md3-nav-tabs">
+  {navItems.map((item) => (
+    <md-primary-tab data-href={item.href}>
+      <!-- 内部包裹标准 a 标签，保证 SEO 和无 JS 环境下的降级可达性 -->
+      <a href={item.href} class="tab-link">{item.name}</a>
+    </md-primary-tab>
+  ))}
+</md-tabs>
 
-  a {
-    color: inherit;
-    text-decoration: none;
-    padding: 10px 5px;
-    display: block;
-    position: relative;
-    margin-left: 20px;
-    min-width: 70px;
-    text-align: center;
-  }
+<script>
+  import '@material/web/tabs/tabs.js';
+  import '@material/web/tabs/primary-tab.js';
 
-  a:not(.selected) {
-    opacity: 0.7;
-  }
-
-  a::before {
-    content: '';
-    position: absolute;
-    transition: transform .3s ease;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 2px;
-    background: var(--text-secondary);
-    transform: scaleX(0);
-  }
-
-  a:hover::before,
-  .selected::before {
-    transform: scaleX(1);
-  }
-
-  .selected::before {
-    background: var(--primary-color);
-  }
-
-  .theme-toggle-container {
-    width: 75px;
-  }
-
-  @media screen and (max-width: 520px) {
-    .theme-toggle-container {
-      margin-right: 1em;
+  const tabs = document.querySelector('.md3-nav-tabs');
+  tabs?.addEventListener('change', (e: any) => {
+    const index = e.target.activeTabIndex;
+    const targetTab = e.target.querySelectorAll('md-primary-tab')[index];
+    const href = targetTab?.getAttribute('data-href');
+    if (href && window.location.pathname !== href) {
+      window.location.href = href;
     }
+  });
+</script>
+
+<style>
+  .md3-nav-tabs {
+    --md-primary-tab-container-height: 48px; 
+    background: transparent;
+    width: 100%;
+    max-width: 420px;
   }
 
+  .tab-link {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-weight: 500;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+  }
+  .md3-nav-tabs {
+    /* 覆盖 MD3 默认高度，让其紧凑精致 */
+    --md-primary-tab-container-height: 48px; 
+    
+    /* ⚡️ 核心秘籍：将每一个子 Tab 内部的背景色设为透明 */
+    --md-primary-tab-container-color: transparent;
+    
+    /* 将外层 tabs 容器的背景也设为透明 */
+    background: transparent; 
+    width: 100%;
+    max-width: 420px;
+  }
 </style>
-
-<nav>
-  <a class={current === "" ? "selected" : ""} href='/'>home</a>
-  <a class={current === "about" ? "selected" : ""} href='/about'>about</a>
-  <a class={current === "blog" ? "selected" : ""} href='/blog'>blog</a>
-  <div class="theme-toggle-container">
-    <ThemeToggleButton client:load />
-  </div>
-</nav>

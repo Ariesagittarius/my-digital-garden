@@ -1,19 +1,410 @@
-<footer>
-  <span>
-    &copy; {new Date().getFullYear()} Your Blog.
-    Powered by <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>.
-    Template by <a href="https://www.twitter.com/Charca" target="_blank" rel="noopener">Maxi Ferreira</a>.
-  </span>
+---
+import Logo from './Logo.astro';
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="md3-footer">
+  <!-- 官方规范：底栏容器顶部边界线 -->
+  <md-divider class="md3-app-divider"></md-divider>
+
+  <div class="footer-content">
+    <div class="footer-columns">
+      
+      <!-- 左侧：品牌简述（增加了双重 Logo 保护机制） -->
+      <div class="footer-brand-col">
+        <div class="brand-logo-wrapper">
+          <div class="logo-svg-holder">
+            <Logo />
+          </div>
+          <!-- 即使你的 SVG Logo 隐形，此处的 Google Sans 文字也会保障视觉呈现 -->
+          <span class="brand-title">Sagittaries</span>
+        </div>
+        <p class="brand-desc">
+          Sagittaries Blog 是一个基于 Material Design 3 规范构建的个人数字花园。致力于探寻前端工程美学，整合脚本自动化方案，记录日常生活的秩序与温存。
+        </p>
+      </div>
+
+      <!-- 右侧：高密度链接网格 -->
+      <div class="footer-links-grid">
+        
+        <!-- 社交渠道 -->
+        <div class="links-col">
+          <h4 class="col-title">Social</h4>
+          <ul class="col-list">
+            <li>
+              <a href="https://github.com/你的github用户名" target="_blank" rel="noopener noreferrer">
+                <span class="material-symbols-rounded col-icon">code</span>
+                GitHub
+              </a>
+            </li>
+            <li>
+              <a href="https://space.bilibili.com/你的B站UID" target="_blank" rel="noopener noreferrer">
+                <span class="material-symbols-rounded col-icon">play_circle</span>
+                Bilibili
+              </a>
+            </li>
+            <li>
+              <a href="mailto:your-email@example.com">
+                <span class="material-symbols-rounded col-icon">mail</span>
+                E-mail
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 博客技术栈 -->
+        <div class="links-col">
+          <h4 class="col-title">Tech Stack</h4>
+          <ul class="col-list">
+            <li><a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro v5</a></li>
+            <li><a href="https://svelte.dev" target="_blank" rel="noopener noreferrer">Svelte 5</a></li>
+            <li><a href="https://m3.material.io" target="_blank" rel="noopener noreferrer">Material Web</a></li>
+            <li><a href="https://vercel.com" target="_blank" rel="noopener noreferrer">Vercel</a></li>
+          </ul>
+        </div>
+
+        <!-- 交互与关于 -->
+        <div class="links-col">
+          <h4 class="col-title">Interactive</h4>
+          <ul class="col-list">
+            <li><a href="/about">关于作者</a></li>
+            <li><a href="/blog/markdown-test">排版规范</a></li>
+            <li>
+              <!-- 改造：将原先易受污染的文本链接改造成精致的 M3 Pill Button -->
+              <button id="spark-btn" class="spark-trigger" aria-label="点燃星火">
+                <span class="material-symbols-rounded col-icon">celebrate</span>
+                <span class="spark-text">点燃星火</span>
+                <span id="spark-counter" class="spark-badge">0</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 底部辅助分割线 -->
+    <div class="bottom-divider-wrapper">
+      <md-divider class="md3-app-divider"></md-divider>
+    </div>
+
+    <!-- 底部版权与合规区 -->
+    <div class="footer-bottom">
+      <div class="bottom-left">
+        <span class="brand-text">Sagittaries Blog</span>
+        <nav class="legal-links">
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Service</a>
+          <a href="https://github.com/你的github用户名/你的仓库名/issues" target="_blank" rel="noopener noreferrer">Feedback</a>
+        </nav>
+      </div>
+      
+      <div class="bottom-right">
+        <span class="env-info">
+          <span class="material-symbols-rounded env-icon">laptop_windows</span>
+          Host: Win10 • Engine: Astro v5
+        </span>
+        <span class="copyright">
+          &copy; {currentYear} Sagittaries Blog.
+        </span>
+      </div>
+    </div>
+
+  </div>
 </footer>
 
+<script>
+  import '@material/web/divider/divider.js';
+
+  const sparkBtn = document.getElementById('spark-btn');
+  const sparkCounter = document.getElementById('spark-counter');
+  let clickCount = 0;
+
+  sparkBtn?.addEventListener('click', () => {
+    clickCount++;
+    if (sparkCounter) {
+      sparkCounter.textContent = clickCount.toString();
+      sparkCounter.classList.add('pop');
+      setTimeout(() => sparkCounter.classList.remove('pop'), 200);
+    }
+    
+    if (clickCount === 7) {
+      alert("✨ 恭喜你发现隐藏彩蛋！星火已点燃。感谢来到 Ariesagittarius 的数字花园！祝你在大学的新起点上，代码常青，生活常新！✨");
+    }
+  });
+</script>
+
 <style>
-  footer {
-    color: var(--text-secondary);
-    font-size: .8em;
-    margin: 1em auto;
-    max-width: 1400px;
-    padding: 1em 2em;
-    text-align: center;
+  .md3-footer {
     width: 100%;
+    /* 【视觉压舱】引入 MD3 标准容器背景色，使底栏与白底产生优雅的区块区隔 */
+    background-color: var(--md-sys-color-surface-container-low, #f7f2fa);
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--font-family-plain);
+    margin-top: 4rem;
+    box-sizing: border-box;
+    transition: background-color 300ms ease;
+  }
+
+  .md3-app-divider {
+    --md-divider-color: var(--md-sys-color-outline-variant);
+  }
+
+  /* 主体内容容器 */
+  .footer-content {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 2.5rem 1.5rem; /* 精确收紧内边距 */
+  }
+
+  .footer-columns {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 868px) {
+    .footer-columns {
+      grid-template-columns: 1.2fr 2fr; /* 完美比例分栏 */
+      gap: 4rem;
+    }
+  }
+
+  /* 品牌列 */
+  .footer-brand-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .brand-logo-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 36px;
+  }
+
+  .logo-svg-holder {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    /* 强力纠正日间模式下 SVG Logo 隐形的问题 */
+    filter: drop-shadow(0px 0px 1px var(--md-sys-color-outline));
+  }
+
+  .brand-title {
+    font-family: var(--font-family-brand);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface);
+    letter-spacing: -0.3px;
+  }
+
+  .brand-desc {
+    font-family: var(--font-family-plain);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--md-sys-color-on-surface-variant);
+    margin: 0;
+    max-width: 360px;
+  }
+
+  /* 右侧链接网格 */
+  .footer-links-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+  }
+
+  @media (min-width: 520px) {
+    .footer-links-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .links-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .col-title {
+    font-family: var(--font-family-brand);
+    font-size: 0.825rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface);
+    margin: 0;
+    letter-spacing: 0.5px;
+  }
+
+  .col-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .col-list li {
+    display: flex;
+    align-items: center;
+  }
+
+  .col-list a {
+    font-family: var(--font-family-plain);
+    font-size: 0.825rem;
+    color: var(--md-sys-color-on-surface-variant);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: color 150ms ease;
+    text-transform: none !important; /* 关键防御：防止任何父级大写属性破坏图标拼写 */
+  }
+
+  .col-list a:hover {
+    color: var(--md-sys-color-primary);
+  }
+
+  /* 图标防御与对齐样式 */
+  .col-icon {
+    font-family: 'Material Symbols Rounded' !important;
+    font-size: 1.05rem;
+    color: var(--md-sys-color-primary);
+    text-transform: none !important; /* 绝对防御：确保图标在所有情况下为小写 */
+    font-style: normal;
+    display: inline-block;
+    line-height: 1;
+  }
+
+  /* 3. 点燃星火 M3 官方胶囊按钮重构（彻底移除文本破碎隐患） */
+  .spark-trigger {
+    background-color: var(--md-sys-color-primary-container, #eaddff);
+    color: var(--md-sys-color-on-primary-container, #21005d);
+    border: none;
+    padding: 0.35rem 0.75rem;
+    border-radius: 100px; /* Pill 形状 */
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-family-brand);
+    font-size: 0.75rem;
+    font-weight: 700;
+    transition: all 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .spark-trigger:hover {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+
+  .spark-text {
+    text-transform: none !important;
+  }
+
+  .spark-badge {
+    background-color: var(--md-sys-color-surface);
+    color: var(--md-sys-color-primary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.05rem 0.3rem;
+    border-radius: 4px;
+    transition: transform 100ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .spark-badge.pop {
+    transform: scale(1.3);
+  }
+
+  /* 底部水平分割线包装器 */
+  .bottom-divider-wrapper {
+    margin: 1.5rem 0 1rem 0;
+  }
+
+  /* 底部合规与版权区 */
+  .footer-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    font-size: 0.75rem;
+    font-family: var(--font-family-plain);
+  }
+
+  @media (min-width: 768px) {
+    .footer-bottom {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  .bottom-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 520px) {
+    .bottom-left {
+      flex-direction: row;
+      align-items: center;
+      gap: 1.5rem;
+    }
+  }
+
+  .brand-text {
+    font-family: var(--font-family-brand);
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .legal-links {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .legal-links a {
+    color: var(--md-sys-color-on-surface-variant);
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  .legal-links a:hover {
+    color: var(--md-sys-color-primary);
+  }
+
+  .bottom-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    align-items: flex-start;
+  }
+
+  @media (min-width: 520px) {
+    .bottom-right {
+      align-items: flex-end;
+    }
+  }
+
+  .env-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--md-sys-color-outline);
+  }
+
+  .env-icon {
+    font-size: 0.85rem;
+    text-transform: none !important;
+  }
+
+  .copyright {
+    color: var(--md-sys-color-outline);
   }
 </style>
